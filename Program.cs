@@ -56,7 +56,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     // Le bouton Authorize obtient le token AUPRÈS DU SERVEUR D'AUTH (autre port),
-    // d'où l'URL absolue vers http://localhost:5124/connect/token.
+    // d'où l'URL absolue, construite à partir de Sso:Issuer.
     options.AddSecurityDefinition("OAuth2", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.OAuth2,
@@ -64,7 +64,7 @@ builder.Services.AddSwaggerGen(options =>
         {
             Password = new OpenApiOAuthFlow
             {
-                TokenUrl = new Uri("http://172.20.10.5:5171/connect/token"),
+                TokenUrl = new Uri($"{ssoIssuer.TrimEnd('/')}/connect/token"),
                 Scopes = new Dictionary<string, string>
                 {
                     ["openid"] = "Identifiant OpenID",
@@ -128,9 +128,7 @@ app.MapPost("/api/categories", async (Category category, AplicationDBContext db)
 
 
 app.MapGet("/api/products", async (AplicationDBContext db) =>
-{
-    await db.Products.Include(p => p.Category).ToListAsync();
-}).RequireAuthorization();
+    await db.Products.Include(p => p.Category).ToListAsync());
 
 
 app.MapGet("/api/products/{id}", async (int id, AplicationDBContext db) =>
